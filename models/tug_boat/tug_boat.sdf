@@ -6,6 +6,14 @@
         <always_on>true</always_on>
         <update_rate>250</update_rate>
       </sensor>
+      <sensor name="magnetometer_sensor" type="magnetometer">
+        <always_on>true</always_on>
+        <update_rate>50</update_rate>
+      </sensor>
+      <sensor name="navsat_sensor" type="navsat">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+      </sensor>
 
       <inertial>
         <mass>55000.0</mass>
@@ -346,7 +354,10 @@
       <linkName>right_propeller</linkName>
       <actuator_number>0</actuator_number>
       <turningDirection>ccw</turningDirection>
-      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <robotNamespace>tug_boat</robotNamespace>
+      <commandSubTopic>command/motor_speed_local</commandSubTopic>
+      <px4RobotNamespace>tug_boat</px4RobotNamespace>
+      <px4CommandSubTopic>command/motor_speed</px4CommandSubTopic>
       <motorType>force_polynomial</motorType>
       <controlMethod>rpm</controlMethod>
       <maxRotVelocity>1</maxRotVelocity>
@@ -360,7 +371,10 @@
       <linkName>left_propeller</linkName>
       <actuator_number>1</actuator_number>
       <turningDirection>cw</turningDirection>
-      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <robotNamespace>tug_boat</robotNamespace>
+      <commandSubTopic>command/motor_speed_local</commandSubTopic>
+      <px4RobotNamespace>tug_boat</px4RobotNamespace>
+      <px4CommandSubTopic>command/motor_speed</px4CommandSubTopic>
       <motorType>force_polynomial</motorType>
       <controlMethod>rpm</controlMethod>
       <maxRotVelocity>1</maxRotVelocity>

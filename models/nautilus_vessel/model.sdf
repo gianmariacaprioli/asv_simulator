@@ -12,7 +12,9 @@
       <actuator_number>0</actuator_number>
       <turningDirection>ccw</turningDirection>
       <robotNamespace>nautilus</robotNamespace>
-      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <commandSubTopic>command/motor_speed_local</commandSubTopic>
+      <px4RobotNamespace>nautilus_vessel</px4RobotNamespace>
+      <px4CommandSubTopic>command/motor_speed</px4CommandSubTopic>
       <motorType>force_polynomial</motorType>
       <controlMethod>rpm</controlMethod>
       <maxRotVelocity>1</maxRotVelocity>
@@ -27,7 +29,9 @@
       <actuator_number>1</actuator_number>
       <turningDirection>cw</turningDirection>
       <robotNamespace>nautilus</robotNamespace>
-      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <commandSubTopic>command/motor_speed_local</commandSubTopic>
+      <px4RobotNamespace>nautilus_vessel</px4RobotNamespace>
+      <px4CommandSubTopic>command/motor_speed</px4CommandSubTopic>
       <motorType>force_polynomial</motorType>
       <controlMethod>rpm</controlMethod>
       <maxRotVelocity>1</maxRotVelocity>
@@ -44,6 +48,10 @@
       <sensor name="imu_sensor" type="imu">
         <always_on>true</always_on>
         <update_rate>250</update_rate>
+      </sensor>
+      <sensor name="magnetometer_sensor" type="magnetometer">
+        <always_on>true</always_on>
+        <update_rate>50</update_rate>
       </sensor>
       <sensor name="navsat_sensor" type="navsat">
         <always_on>true</always_on>

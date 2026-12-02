@@ -24,6 +24,7 @@
 
 #include "GenericMotorModel.hpp"
 
+#include <algorithm>
 #include <mutex>
 
 #include <gz/msgs/actuators.pb.h>
@@ -133,6 +134,9 @@ class gz::sim::systems::GenericMotorModelPrivate
 	/// \brief Callback for actuator commands.
 public: void OnActuatorMsg(const msgs::Actuators &_msg);
 
+	/// \brief Callback for PX4 ESC commands.
+public: void OnPx4ActuatorMsg(const msgs::Actuators &_msg);
+
 	/// \brief Apply link forces and moments based on propeller state.
 public: void UpdateForcesAndMoments(EntityComponentManager &_ecm);
 
@@ -159,6 +163,10 @@ public: Model model{kNullEntity};
 
 	/// \brief Topic for actuator commands.
 public: std::string commandSubTopic;
+
+	/// \brief Gazebo namespace and topic used by the native PX4 bridge.
+public: std::string px4RobotNamespace;
+public: std::string px4CommandSubTopic = "command/motor_speed";
 
 	/// \brief Topic namespace.
 public: std::string robotNamespace;
@@ -214,6 +222,11 @@ public: double motorConstant = 8.54858e-06;
 	/// is the reference angular velocity in rad/s.
 public: double refMotorInput = 0.0;
 
+	/// \brief Stop a PX4-controlled motor when command updates cease.
+public: double px4CommandTimeout = 0.5;
+public: double px4CommandAge = 0.0;
+public: bool usingPx4Input = false;
+
 	/// \brief Rolling moment coefficient with units of N*m / (m/s^2).
 	/// The default value is taken from gazebo_motor_model.h
 public: double rollingMomentCoefficient = 1.0e-6;
@@ -244,6 +257,7 @@ public: std::unique_ptr<FirstOrderFilter<double>> rotorVelocityFilter;
 	/// \brief Received Actuators message. This is nullopt if no message has been
 	/// received.
 public: std::optional<msgs::Actuators> recvdActuatorsMsg;
+public: bool recvdActuatorsMsgIsPx4 = false;
 
 	/// \brief Mutex to protect recvdActuatorsMsg.
 public: std::mutex recvdActuatorsMsgMutex;
@@ -529,6 +543,10 @@ void GenericMotorModel::Configure(const Entity &_entity,
 
 	sdfClone->Get<std::string>("commandSubTopic",
 				   this->dataPtr->commandSubTopic, this->dataPtr->commandSubTopic);
+	sdfClone->Get<std::string>("px4RobotNamespace",
+				   this->dataPtr->px4RobotNamespace, this->dataPtr->px4RobotNamespace);
+	sdfClone->Get<std::string>("px4CommandSubTopic",
+				   this->dataPtr->px4CommandSubTopic, this->dataPtr->px4CommandSubTopic);
 
 	sdfClone->Get<double>("rotorDragCoefficient",
 			      this->dataPtr->rotorDragCoefficient,
@@ -544,6 +562,8 @@ void GenericMotorModel::Configure(const Entity &_entity,
 			      this->dataPtr->momentConstant, this->dataPtr->momentConstant);
 	sdfClone->Get<int>("bidirectionalMotor",
 			   this->dataPtr->bidirectionalMotor, this->dataPtr->bidirectionalMotor);
+	sdfClone->Get<double>("px4CommandTimeout",
+			      this->dataPtr->px4CommandTimeout, this->dataPtr->px4CommandTimeout);
 
 	sdfClone->Get<double>("timeConstantUp",
 			      this->dataPtr->timeConstantUp, this->dataPtr->timeConstantUp);
@@ -573,6 +593,18 @@ void GenericMotorModel::Configure(const Entity &_entity,
 
 	this->dataPtr->node.Subscribe(topic,
 				      &GenericMotorModelPrivate::OnActuatorMsg, this->dataPtr.get());
+
+	if (!this->dataPtr->px4RobotNamespace.empty()) {
+		const std::string px4Topic = transport::TopicUtils::AsValidTopic(
+			this->dataPtr->px4RobotNamespace + "/" + this->dataPtr->px4CommandSubTopic);
+		if (px4Topic.empty() || px4Topic == topic) {
+			gzerr << "PX4 actuator topic must be valid and different from the local topic.\n";
+			return;
+		}
+		gzdbg << "Listening for PX4 ESC input on topic: " << px4Topic << std::endl;
+		this->dataPtr->node.Subscribe(
+			px4Topic, &GenericMotorModelPrivate::OnPx4ActuatorMsg, this->dataPtr.get());
+	}
 }
 
 //////////////////////////////////////////////////
@@ -676,6 +708,16 @@ void GenericMotorModelPrivate::OnActuatorMsg(
 {
 	std::lock_guard<std::mutex> lock(this->recvdActuatorsMsgMutex);
 	this->recvdActuatorsMsg = _msg;
+	this->recvdActuatorsMsgIsPx4 = false;
+}
+
+//////////////////////////////////////////////////
+void GenericMotorModelPrivate::OnPx4ActuatorMsg(
+	const msgs::Actuators &_msg)
+{
+	std::lock_guard<std::mutex> lock(this->recvdActuatorsMsgMutex);
+	this->recvdActuatorsMsg = _msg;
+	this->recvdActuatorsMsgIsPx4 = true;
 }
 
 //////////////////////////////////////////////////
@@ -685,6 +727,7 @@ void GenericMotorModelPrivate::UpdateForcesAndMoments(
 	GZ_PROFILE("GenericMotorModelPrivate::UpdateForcesAndMoments");
 
 	std::optional<msgs::Actuators> msg;
+	bool px4Msg = false;
 	auto actuatorMsgComp =
 		_ecm.Component<components::Actuators>(this->model.Entity());
 
@@ -698,6 +741,7 @@ void GenericMotorModelPrivate::UpdateForcesAndMoments(
 
 		if (this->recvdActuatorsMsg.has_value()) {
 			msg = *this->recvdActuatorsMsg;
+			px4Msg = this->recvdActuatorsMsgIsPx4;
 			this->recvdActuatorsMsg.reset();
 		}
 	}
@@ -710,7 +754,14 @@ void GenericMotorModelPrivate::UpdateForcesAndMoments(
 			return;
 		}
 
-		if (this->motorType == MotorType::kVelocity) {
+		this->usingPx4Input = px4Msg;
+		this->px4CommandAge = 0.0;
+		if (px4Msg) {
+			const double esc = std::clamp(
+				static_cast<double>(msg->velocity(this->actuatorNumber)), 100.0, 900.0);
+			this->refMotorInput = (esc - 500.0) / 400.0;
+
+		} else if (this->motorType == MotorType::kVelocity) {
 			this->refMotorInput = std::min(
 						      static_cast<double>(msg->velocity(this->actuatorNumber)),
 						      static_cast<double>(this->maxRotVelocity));
@@ -732,6 +783,11 @@ void GenericMotorModelPrivate::UpdateForcesAndMoments(
 
 		} else {
 			this->refMotorInput = msg->velocity(this->actuatorNumber);
+		}
+	} else if (this->usingPx4Input) {
+		this->px4CommandAge += this->samplingTime;
+		if (this->px4CommandAge > this->px4CommandTimeout) {
+			this->refMotorInput = 0.0;
 		}
 	}
 

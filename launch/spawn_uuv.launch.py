@@ -5,6 +5,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, GroupAction, IncludeLaunchDescription
+from launch.conditions import UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -54,7 +55,6 @@ def generate_launch_description():
             [*imu_topic, '@sensor_msgs/msg/Imu[gz.msgs.IMU'],
             [*navsat_topic, '@sensor_msgs/msg/NavSatFix[gz.msgs.NavSat'],
             '/uuv_bluerov2_heavy/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',
-            '/uuv_bluerov2_heavy/command/motor_speed@actuator_msgs/msg/Actuators]gz.msgs.Actuators',
         ],
         remappings=[
             (imu_topic, '/uuv_bluerov2_heavy/imu/data'),
@@ -62,8 +62,18 @@ def generate_launch_description():
         ],
     )
 
+    motor_bridge = Node(
+        package='ros_gz_bridge', executable='parameter_bridge',
+        name='uuv_motor_bridge', output='screen',
+        arguments=['/uuv_bluerov2_heavy/command/motor_speed_local@actuator_msgs/msg/Actuators]gz.msgs.Actuators'],
+        remappings=[('/uuv_bluerov2_heavy/command/motor_speed_local',
+                     '/uuv_bluerov2_heavy/command/motor_speed')],
+        condition=UnlessCondition(LaunchConfiguration('external_control')),
+    )
+
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value='ocean_world'),
+        DeclareLaunchArgument('external_control', default_value='false'),
         DeclareLaunchArgument('x', default_value='5.0'),
         DeclareLaunchArgument('y', default_value='0.0'),
         DeclareLaunchArgument('z', default_value='-1.0'),
@@ -72,6 +82,7 @@ def generate_launch_description():
         DeclareLaunchArgument('yaw', default_value='0.0'),
         spawn,
         bridge,
+        motor_bridge,
         GroupAction([
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
