@@ -1,7 +1,12 @@
 <?xml version="1.0" ?>
 <sdf version="1.9">
-  <model name="vessel_v2">
+  <model name="tug_boat">
     <link name="base_link">
+      <sensor name="imu_sensor" type="imu">
+        <always_on>true</always_on>
+        <update_rate>250</update_rate>
+      </sensor>
+
       <inertial>
         <mass>55000.0</mass>
         <pose>0 0 -0.98 0 0 0</pose>
@@ -35,7 +40,7 @@
         <pose>-2.5 0 0.78 0 0 0</pose>
         <geometry>
           <mesh>
-          <uri>vessel_v2/meshes/vessel_simplified.stl</uri>          
+          <uri>model://tug_boat/meshes/vessel_simplified.stl</uri>
           <scale>0.0556 0.0556 0.0556</scale>
           <!-- <scale>0.0556 0.08 0.026</scale>  -->
           </mesh>
@@ -61,7 +66,7 @@
         <pose>0.0 0.0 0.0 0 0 3.14</pose> 
         <geometry>
           <mesh>
-            <uri>vessel_v2/meshes/vessel_propeller_simplified.stl</uri>          
+            <uri>model://tug_boat/meshes/vessel_propeller_simplified.stl</uri>
             <scale>0.1 0.1 0.1</scale>
           </mesh>
         </geometry>
@@ -86,7 +91,7 @@
         <pose>0.0 0.0 0.0 0 0.0 3.14</pose> 
         <geometry>
           <mesh>
-            <uri>vessel_v2/meshes/vessel_propeller_simplified.stl</uri>          
+            <uri>model://tug_boat/meshes/vessel_propeller_simplified.stl</uri>
             <scale>0.1 0.1 0.1</scale>
           </mesh>
         </geometry>
@@ -151,7 +156,7 @@
       
       <sensor name="gps_sensor" type="navsat">
         <always_on>1</always_on>
-        <update_rate>10</update_rate> <topic>/vessel_v2/gps/fix</topic>
+        <update_rate>10</update_rate> <topic>/tug_boat/gps/fix</topic>
       </sensor>
     </link>
 
@@ -160,10 +165,10 @@
       <child>gps_link</child>
     </joint>
 
-    <link name="sensors_link">
+    <link name="camera_link">
       <pose>6.0 0 1.8 0 0 0</pose>
       <inertial>
-        <mass>0.5</mass>
+        <mass>0.25</mass>
         <inertia>
           <ixx>0.001</ixx><iyy>0.001</iyy><izz>0.001</izz>
           <ixy>0.000000001</ixy><ixz>0.0000000001</ixz><iyz>0.0000000001</iyz>
@@ -171,11 +176,13 @@
       </inertial>
 
       <sensor name="camera" type="camera">
-        <pose>0 0 0.2 0 0 0</pose> <always_on>1</always_on>
+        <pose>0 0 0.2 0 0 0</pose> 
+        <always_on>1</always_on>
         <update_rate>30</update_rate>
-        <topic>/vessel_v2/camera</topic>
+        <topic>/tug_boat/camera</topic>
         <camera>
-          <horizontal_fov>1.396</horizontal_fov> <image>
+          <horizontal_fov>1.396</horizontal_fov> 
+          <image>
             <width>800</width>
             <height>600</height>
             <format>R8G8B8</format>
@@ -186,24 +193,42 @@
           </clip>
         </camera>
       </sensor>
+    </link>
+
+    <joint name="camera_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>camera_link</child>
+    </joint>
+
+    <link name="lidar_link">
+      <pose>6.0 0 1.2 0 0 0</pose>
+      <inertial>
+        <mass>0.25</mass>
+        <inertia>
+          <ixx>0.001</ixx><iyy>0.001</iyy><izz>0.001</izz>
+          <ixy>0.000000001</ixy><ixz>0.0000000001</ixz><iyz>0.0000000001</iyz>
+        </inertia>
+      </inertial>
 
       <sensor name="gpu_lidar" type="gpu_lidar">
-        <pose>0 0 0.5 0 0 0</pose> 
+        <pose>0 0 0.7 0 0 0</pose> 
         <always_on>1</always_on>
         <visualize>true</visualize>
         <update_rate>10</update_rate>
-        <topic>/vessel_v2/lidar</topic>
+        <topic>/tug_boat/lidar</topic>
         <lidar>
           <scan>
             <horizontal>
               <samples>640</samples>
               <resolution>1</resolution>
-              <min_angle>-3.14159</min_angle> <max_angle>3.14159</max_angle>
+              <min_angle>-1.57</min_angle> 
+              <max_angle>1.57</max_angle>
             </horizontal>
             <vertical>
               <samples>16</samples>
               <resolution>1</resolution>
-              <min_angle>-0.261</min_angle> <max_angle>0.261</max_angle>
+              <min_angle>-0.261</min_angle> 
+              <max_angle>0.261</max_angle>
             </vertical>
           </scan>
           <range>
@@ -214,7 +239,12 @@
         </lidar>
       </sensor>
     </link>
-    
+
+    <joint name="lidar_joint" type="fixed">
+      <parent>base_link</parent>
+      <child>lidar_link</child>
+    </joint>
+
     <link name="sonar_link">
       <pose>8.0 0 -2.5 0 1.57 0</pose>
       <inertial>
@@ -229,7 +259,7 @@
         <always_on>1</always_on>
         <visualize>true</visualize> 
         <update_rate>5</update_rate>    
-        <topic>/vessel_v2/sonar</topic>
+        <topic>/tug_boat/sonar</topic>
         <lidar>
           <scan>
             <horizontal>
@@ -254,11 +284,6 @@
       </sensor>
     </link>
 
-    <joint name="sensors_joint" type="fixed">
-      <parent>base_link</parent>
-      <child>sensors_link</child>
-    </joint>
-
     <joint name="sonar_joint" type="fixed">
       <parent>base_link</parent>
       <child>sonar_link</child> 
@@ -268,11 +293,9 @@
       <!-- forza su su x.y.z -->
       <link_name>base_link</link_name>
       <!-- SURGE (X) -->
-      <!-- <xU>0.0</xU>
-      <xUabsU>300.0</xUabsU>  reale
-      Inserendo -1850.0, fai in modo che alla velocità limite di circa 5 m/s, la resistenza quadratica generi una forza frenante (1850⋅5^2 ≈46.250 N) che, sommata allo smorzamento lineare, bilancia esattamente i 60.000 N (60 kN) di spinta massima delle tue due eliche.-->
+      <!-- At 5 m/s, linear and quadratic drag sum to 60 kN. -->
       <xU>-2750.0</xU>
-      <xUabsU>-1500.0</xUabsU>
+      <xUabsU>-1850.0</xUabsU>
       <!-- SWAY (Y) -->
       <!-- <yV>0.0</yV>
       <yVabsV>0.0</yVabsV> -->
@@ -299,36 +322,58 @@
       <!-- <xUU>, <yVV>, <zWW>, <kPP>, <mQQ>, <nRR> -->
     </plugin>
 
-    <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+    <!-- <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
       <publish_link_pose>true</publish_link_pose>
       <use_pose_vector_msg>true</use_pose_vector_msg>
-      <publish_nested_model_pose>true</publish_nested_model_pose>
+      <publish_nested_model_pose>false</publish_nested_model_pose>
       <update_frequency>50</update_frequency> 
+    </plugin> -->
+
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <odom_topic>/tug_boat/odometry</odom_topic>
+      <odom_covariance_topic>/tug_boat/odometry_with_covariance</odom_covariance_topic>
+      <tf_topic>/tug_boat/pose</tf_topic>
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <dimensions>3</dimensions>
     </plugin>
 
-    <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
-      <namespace>vessel_v2</namespace>
-      <joint_name>left_engine_joint</joint_name>
-      <max_thrust_cmd>30000.0</max_thrust_cmd>
-      <min_thrust_cmd>-20000.0</min_thrust_cmd>
-      <thrust_coefficient>0.0126</thrust_coefficient>
-      <velocity_control>false</velocity_control>
-      <fluid_density>1025.0</fluid_density>
-      <propeller_diameter>1.2</propeller_diameter>
+    <!-- Body +Y is port. The legacy joint names are reversed. -->
+    <!-- Actuators.velocity uses signed commands in [-1, 1], port then starboard. -->
+    <plugin filename="libGenericMotorModelPlugin.so" name="gz::sim::systems::GenericMotorModel">
+      <jointName>right_engine_joint</jointName>
+      <linkName>right_propeller</linkName>
+      <actuator_number>0</actuator_number>
+      <turningDirection>ccw</turningDirection>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorType>force_polynomial</motorType>
+      <controlMethod>rpm</controlMethod>
+      <maxRotVelocity>1</maxRotVelocity>
+      <rotorVelocitySlowdownSim>0.05</rotorVelocitySlowdownSim>
+      <thrustAxis>1 0 0</thrustAxis>
+      <positiveThrustPolynomial>[0, 30000, 0, 0]</positiveThrustPolynomial>
+      <negativeThrustPolynomial>[0, 20000, 0, 0]</negativeThrustPolynomial>
+    </plugin>
+    <plugin filename="libGenericMotorModelPlugin.so" name="gz::sim::systems::GenericMotorModel">
+      <jointName>left_engine_joint</jointName>
+      <linkName>left_propeller</linkName>
+      <actuator_number>1</actuator_number>
+      <turningDirection>cw</turningDirection>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorType>force_polynomial</motorType>
+      <controlMethod>rpm</controlMethod>
+      <maxRotVelocity>1</maxRotVelocity>
+      <rotorVelocitySlowdownSim>0.05</rotorVelocitySlowdownSim>
+      <thrustAxis>1 0 0</thrustAxis>
+      <positiveThrustPolynomial>[0, 30000, 0, 0]</positiveThrustPolynomial>
+      <negativeThrustPolynomial>[0, 20000, 0, 0]</negativeThrustPolynomial>
     </plugin>
 
-    <plugin filename="gz-sim-thruster-system" name="gz::sim::systems::Thruster">
-      <namespace>vessel_v2</namespace>
-      <joint_name>right_engine_joint</joint_name>
-      <max_thrust_cmd>30000.0</max_thrust_cmd>
-      <min_thrust_cmd>-20000.0</min_thrust_cmd>
-      <velocity_control>false</velocity_control>
-      <thrust_coefficient>0.0126</thrust_coefficient>
-      <fluid_density>1025.0</fluid_density>
-      <propeller_diameter>1.2</propeller_diameter>
-    </plugin>
         
-    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"/>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/tug_boat/joint_states</topic>
+    </plugin>
 
   </model>
 </sdf>

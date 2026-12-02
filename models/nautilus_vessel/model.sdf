@@ -1,0 +1,221 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="nautilus_vessel">
+    <static>false</static>
+    <self_collide>false</self_collide>
+    <allow_auto_disable>false</allow_auto_disable>
+    <!-- Provisional thrust curve for simulation checkout. -->
+    <!-- Actuators.velocity uses signed commands in [-1, 1], port then starboard. -->
+    <plugin filename="libGenericMotorModelPlugin.so" name="gz::sim::systems::GenericMotorModel">
+      <jointName>propeller_left_joint</jointName>
+      <linkName>propeller_left_link</linkName>
+      <actuator_number>0</actuator_number>
+      <turningDirection>ccw</turningDirection>
+      <robotNamespace>nautilus</robotNamespace>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorType>force_polynomial</motorType>
+      <controlMethod>rpm</controlMethod>
+      <maxRotVelocity>1</maxRotVelocity>
+      <rotorVelocitySlowdownSim>0.05</rotorVelocitySlowdownSim>
+      <thrustAxis>1 0 0</thrustAxis>
+      <positiveThrustPolynomial>[0, 150, 0, 0]</positiveThrustPolynomial>
+      <negativeThrustPolynomial>[0, 150, 0, 0]</negativeThrustPolynomial>
+    </plugin>
+    <plugin filename="libGenericMotorModelPlugin.so" name="gz::sim::systems::GenericMotorModel">
+      <jointName>propeller_right_joint</jointName>
+      <linkName>propeller_right_link</linkName>
+      <actuator_number>1</actuator_number>
+      <turningDirection>cw</turningDirection>
+      <robotNamespace>nautilus</robotNamespace>
+      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <motorType>force_polynomial</motorType>
+      <controlMethod>rpm</controlMethod>
+      <maxRotVelocity>1</maxRotVelocity>
+      <rotorVelocitySlowdownSim>0.05</rotorVelocitySlowdownSim>
+      <thrustAxis>1 0 0</thrustAxis>
+      <positiveThrustPolynomial>[0, 150, 0, 0]</positiveThrustPolynomial>
+      <negativeThrustPolynomial>[0, 150, 0, 0]</negativeThrustPolynomial>
+    </plugin>
+
+    <!-- Initial height from the upright box displacement calculation. -->
+    <pose>0 0 0.079753 0 0 0</pose>
+
+    <link name="base_link">
+      <sensor name="imu_sensor" type="imu">
+        <always_on>true</always_on>
+        <update_rate>250</update_rate>
+      </sensor>
+      <sensor name="navsat_sensor" type="navsat">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+      </sensor>
+
+      <inertial>
+        <!-- Effective ballast and forward trim for the stock buoyancy system. -->
+        <pose>0.1057 0 -0.300 0 0 0</pose>
+        <!-- Two 1 g propeller links keep total model mass equal to 260 kg. -->
+        <mass>259.998</mass>
+        <inertia>
+          <!-- Estimated from the CAD waterplane and nominal vessel mass. -->
+          <ixx>27.0</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>140.0</iyy>
+          <iyz>0</iyz>
+          <izz>164.0</izz>
+        </inertia>
+      </inertial>
+
+      <!-- One box matched to the CAD waterplane area and nominal waterline.
+           The top at body Z = 0.030 m represents the aft landing surface. -->
+      <collision name="collision_hull">
+        <pose>0.099987 0 -0.0725 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.70 0.985 0.205</size>
+          </box>
+        </geometry>
+      </collision>
+
+      <visual name="hull_visual">
+        <!-- Align the assembled CAD to the shaft axis and model frame.
+             The exported hull already contains both visible motor assemblies. -->
+        <pose>-0.404 0 -0.470 0 0 1.094045</pose>
+        <geometry>
+          <mesh>
+            <uri>model://nautilus_vessel/meshes/nautilus_vessel_hull_simplified.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.12 0.32 0.48 1</ambient>
+          <diffuse>0.18 0.48 0.70 1</diffuse>
+          <specular>0.25 0.25 0.25 1</specular>
+        </material>
+      </visual>
+    </link>
+
+    <link name="propeller_left_link">
+      <pose>-1.530 0.345 -0.3355 0 0 0</pose>
+      <inertial>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>0.000001</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.000001</iyy>
+          <iyz>0</iyz>
+          <izz>0.000001</izz>
+        </inertia>
+      </inertial>
+
+      <visual name="propeller_left_visual">
+        <!-- The propeller STL shaft is on CAD Y. Rotate it onto body X. -->
+        <pose>0 0 0 0 0 1.57079632679</pose>
+        <geometry>
+          <mesh>
+            <uri>model://nautilus_vessel/meshes/nautilus_propeller_left.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.25 0.25 0.25 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <link name="propeller_right_link">
+      <pose>-1.530 -0.345 -0.3355 0 0 0</pose>
+      <inertial>
+        <mass>0.001</mass>
+        <inertia>
+          <ixx>0.000001</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.000001</iyy>
+          <iyz>0</iyz>
+          <izz>0.000001</izz>
+        </inertia>
+      </inertial>
+
+      <visual name="propeller_right_visual">
+        <!-- The propeller STL shaft is on CAD Y. Rotate it onto body X. -->
+        <pose>0 0 0 0 0 1.57079632679</pose>
+        <geometry>
+          <mesh>
+            <uri>model://nautilus_vessel/meshes/nautilus_propeller_right.stl</uri>
+            <scale>0.001 0.001 0.001</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.25 0.25 0.25 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <joint name="propeller_left_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>propeller_left_link</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-1e16</lower>
+          <upper>1e16</upper>
+        </limit>
+      </axis>
+    </joint>
+
+    <joint name="propeller_right_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>propeller_right_link</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-1e16</lower>
+          <upper>1e16</upper>
+        </limit>
+      </axis>
+    </joint>
+
+    <!--
+      Gazebo Harmonic's Hydrodynamics system uses signed damping derivatives.
+      The model includes drag derivatives and the pitch moment of surge drag.
+    -->
+    <plugin filename="gz-sim-hydrodynamics-system"
+            name="gz::sim::systems::Hydrodynamics">
+      <link_name>base_link</link_name>
+      <xU>-100</xU>
+      <xUabsU>-55</xUabsU>
+      <yV>-250</yV>
+      <yVabsV>-220</yVabsV>
+      <zW>-400</zW>
+      <zWabsW>-300</zWabsW>
+      <kP>-150</kP>
+      <kPabsP>-120</kPabsP>
+      <!-- Surge drag acts below the link origin, at effective body Z = -0.17 m.
+           M_y = z * F_x, using the same signed derivatives as xU/xUabsU. -->
+      <mU>17.0</mU>
+      <mUabsU>9.35</mUabsU>
+      <mQ>-200</mQ>
+      <mQabsQ>-180</mQabsQ>
+      <nR>-120</nR>
+      <nRabsR>-140</nRabsR>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+      <topic>/nautilus/joint_states</topic>
+    </plugin>
+
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+      <odom_topic>/nautilus/odometry</odom_topic>
+      <odom_covariance_topic>/nautilus/odometry_with_covariance</odom_covariance_topic>
+      <tf_topic>/nautilus/pose</tf_topic>
+      <odom_frame>nautilus_vessel/odom</odom_frame>
+      <robot_base_frame>nautilus_vessel/base_link</robot_base_frame>
+      <odom_publish_frequency>20</odom_publish_frequency>
+      <dimensions>3</dimensions>
+    </plugin>
+  </model>
+</sdf>

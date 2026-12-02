@@ -1,0 +1,95 @@
+<?xml version="1.0"?>
+<robot name="floating_windturbine">
+  <link name="platform">
+    <visual name="column_0">
+      <origin xyz="0 0 2.5" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/column.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="column_1">
+      <origin xyz="-25.98076 15 2.5" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/column.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="column_2">
+      <origin xyz="-25.98076 -15 2.5" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/column.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="equipment_1">
+      <origin xyz="-25.98076 15 8.4" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/equipment.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="equipment_2">
+      <origin xyz="-25.98076 -15 8.4" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/equipment.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="arm_0_1">
+      <origin xyz="0 0 2.5" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/arm_0_1.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="arm_1_2">
+      <origin xyz="0 0 2.5" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/arm_1_2.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="arm_2_0">
+      <origin xyz="0 0 2.5" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/arm_2_0.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="jacket">
+      <origin xyz="0 0 2.5" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/jacket.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="tower">
+      <origin xyz="0 0 7.75" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/tower.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="nacelle">
+      <origin xyz="0 0 54" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/nacelle.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="hub">
+      <origin xyz="3.5 0 55" rpy="0 -0.05236 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/hub.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="blade_A">
+      <origin xyz="3.4529 0 55.898765" rpy="0 -0.05236 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/blade.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="blade_B">
+      <origin xyz="3.52355 -0.779425 54.550615" rpy="2.0944 -0.05236 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/blade.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+    <visual name="blade_C">
+      <origin xyz="3.52355 0.779425 54.550615" rpy="-2.0944 -0.05236 0"/>
+      <geometry>
+        <mesh filename="package://asv_simulator/models/floating_windturbine/meshes/blade.obj" scale="0.5 0.5 0.5"/>
+      </geometry>
+    </visual>
+  </link>
+</robot>

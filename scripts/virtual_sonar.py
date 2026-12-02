@@ -51,12 +51,12 @@ class VirtualDepthSensor(Node):
         # Sottoscrizione al GPS della barca
         self.subscription = self.create_subscription(
             NavSatFix,
-            '/vessel_v2/gps/fix', # Sostituisci se il topic GPS ha un nome diverso
+            '/tug_boat/gps/fix', # Sostituisci se il topic GPS ha un nome diverso
             self.gps_callback,
             10)
             
         # Publisher della profondità trovata
-        self.publisher = self.create_publisher(Float64, '/vessel_v2/virtual_depth', 10)
+        self.publisher = self.create_publisher(Float64, '/tug_boat/virtual_depth', 10)
 
     def gps_callback(self, msg):
         # Estrai le coordinate correnti
