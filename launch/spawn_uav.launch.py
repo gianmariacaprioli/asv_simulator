@@ -41,6 +41,7 @@ def spawn_nodes(context):
         f'/{vehicle}/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
         f'/{vehicle}/enable@std_msgs/msg/Bool]gz.msgs.Boolean',
     ]
+    joint_state_topic = f'/{vehicle}/joint_states'
     if external or vehicle != 'x500':
         sdf = ET.parse(model_file).getroot()
         model = sdf.find('model')
@@ -53,6 +54,8 @@ def spawn_nodes(context):
                     'odom_frame', 'robot_base_frame'):
             topic = odometry.find(key)
             topic.text = topic.text.replace('x500/', f'{vehicle}/', 1)
+        joint_states = model.find("plugin[@name='gz::sim::systems::JointStatePublisher']")
+        joint_states.find('topic').text = joint_state_topic
         if external:
             model.remove(controller)
             command_bridges = []
@@ -86,6 +89,7 @@ def spawn_nodes(context):
         output='screen',
         arguments=[
             f'/{vehicle}/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+            f'{joint_state_topic}@sensor_msgs/msg/JointState[gz.msgs.Model',
             *command_bridges,
             [*navsat_topic, '@sensor_msgs/msg/NavSatFix[gz.msgs.NavSat'],
             [*imu_topic, '@sensor_msgs/msg/Imu[gz.msgs.IMU'],
