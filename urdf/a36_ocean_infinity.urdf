@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<robot name="a36_ocean_infinity">
+  <material name="a36_grey">
+    <color rgba="0.54 0.60 0.66 1"/>
+  </material>
+
+  <link name="a36_ocean_infinity/base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh
+          filename="package://asv_simulator/models/a36_ocean_infinity/meshes/a36_ocean_infinity.stl"
+          scale="1 1 1"/>
+      </geometry>
+      <material name="a36_grey"/>
+    </visual>
+  </link>
+</robot>

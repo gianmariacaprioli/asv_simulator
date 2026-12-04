@@ -37,6 +37,8 @@ def generate_launch_description():
         pkg_asv_sim, 'configs', LaunchConfiguration('rviz_config')
     ])
     map_yaml_file = os.path.join(pkg_asv_sim, 'map', 'map.yaml')
+    with open(os.path.join(pkg_asv_sim, 'urdf', 'a36_ocean_infinity.urdf')) as urdf_file:
+        a36_robot_description = urdf_file.read()
 
     set_model_path = AppendEnvironmentVariable(
         'GZ_SIM_RESOURCE_PATH',
@@ -171,6 +173,35 @@ def generate_launch_description():
         condition=IfCondition(OrSubstitution(is_viana, EqualsSubstitution(world, 'ocean_world'))),
     )
 
+    # The A36 is static in both supported maritime worlds. Gazebo does not
+    # publish odometry for static models, so RViz receives its known world pose
+    # through a static transform and its mesh through robot_state_publisher.
+    a36_visualization = GroupAction(
+        condition=IfCondition(OrSubstitution(is_viana, EqualsSubstitution(world, 'ocean_world'))),
+        actions=[
+            Node(
+                package='tf2_ros',
+                executable='static_transform_publisher',
+                name='a36_world_transform',
+                arguments=[
+                    '0', IfElseSubstitution(is_viana, '40', '70'), '0',
+                    '0', '0', '0',
+                    world, 'a36_ocean_infinity/base_link',
+                ],
+            ),
+            Node(
+                package='robot_state_publisher',
+                executable='robot_state_publisher',
+                namespace='a36_ocean_infinity',
+                name='robot_state_publisher',
+                parameters=[{
+                    'robot_description': a36_robot_description,
+                    'use_sim_time': True,
+                }],
+            ),
+        ],
+    )
+
     # 3. Map Server (Lifecycle Node)
     map_server = LifecycleNode(
         package='nav2_map_server',
@@ -293,6 +324,7 @@ def generate_launch_description():
         spawn_nautilus,
         bridge,
         a36_gps_bridge,
+        a36_visualization,
 
         # Map server / SLAM restano disabilitati per ora.
         # map_server,
