@@ -6,6 +6,7 @@ from launch.actions import (
     ExecuteProcess,
     GroupAction,
     IncludeLaunchDescription,
+    OpaqueFunction,
 )
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -60,13 +61,44 @@ def generate_launch_description():
             'gz_args': ['-s -r -v 4 "', world_file, '"'],
         }.items(),
     )
-    gz_gui = ExecuteProcess(
-        cmd=['gz', 'sim', '-g', '-v', '3',
-             '--render-engine-gui', LaunchConfiguration('gui_render_engine')],
+    def start_gazebo_gui(context):
+        cmd = ['gz', 'sim', '-g', '-v', '3',
+               '--render-engine-gui', LaunchConfiguration('gui_render_engine')]
+        config = LaunchConfiguration('gz_gui_config').perform(context)
+        if config:
+            cmd.extend(['--gui-config', config])
+        processes = [ExecuteProcess(cmd=cmd, output='screen')]
+        if is_viana.perform(context).lower() == 'true':
+            # Apply the overview after CameraTracking has initialized.
+            pose = (
+                'pose: {position: {x: -34, y: -48, z: 25}, '
+                'orientation: {x: -0.09085912, y: 0.17667519, z: 0.44822213, w: 0.87156607}}'
+            )
+            processes.append(ExecuteProcess(
+                cmd=['bash', '-c', '''
+                    # Wait for the rendering camera, as the service can appear before the scene.
+                    timeout 20 gz topic -e -n 1 -t /gui/camera/pose >/dev/null || exit 1
+                    for ((attempt = 0; attempt < 12; attempt++)); do
+                        response=$(gz service -s /gui/move_to/pose --reqtype gz.msgs.GUICamera \
+                            --reptype gz.msgs.Boolean --timeout 750 -r "$1" 2>/dev/null)
+                        if [[ "$response" == *"data: true"* ]]; then
+                            exit 0
+                        fi
+                        sleep 0.5
+                    done
+                    echo 'Gazebo camera service unavailable' >&2
+                    exit 1
+                ''', 'viana-overview', pose],
+                name='set_viana_overview',
+                output='screen',
+            ))
+        return processes
+
+    gz_gui = OpaqueFunction(
+        function=start_gazebo_gui,
         condition=IfCondition(AndSubstitution(
             NotSubstitution(LaunchConfiguration('headless')), LaunchConfiguration('start_gz_gui')
         )),
-        output='screen',
     )
 
     # -------------------------------------------------------------------------
@@ -279,8 +311,17 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument(
             'gui_render_engine',
-            default_value='ogre',
+            default_value=IfElseSubstitution(is_viana, 'ogre2', 'ogre'),
             description='Rendering engine used by the Gazebo GUI.',
+        ),
+        DeclareLaunchArgument(
+            'gz_gui_config',
+            default_value=IfElseSubstitution(
+                is_viana,
+                os.path.join(pkg_asv_sim, 'configs', 'viana_gazebo.gui.config'),
+                '',
+            ),
+            description='Gazebo GUI configuration file.',
         ),
         DeclareLaunchArgument(
             'spawn_tug_boat',

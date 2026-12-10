@@ -100,23 +100,13 @@
     </effect>
     <effect id="CarbonFiber-effect">
       <profile_COMMON>
-        <newparam sid="CF_png-surface">
-          <surface type="2D">
-            <init_from>CF_png</init_from>
-          </surface>
-        </newparam>
-        <newparam sid="CF_png-sampler">
-          <sampler2D>
-            <source>CF_png-surface</source>
-          </sampler2D>
-        </newparam>
         <technique sid="common">
           <lambert>
             <emission>
               <color sid="emission">0 0 0 1</color>
             </emission>
             <diffuse>
-              <texture texture="CF_png-sampler" texcoord="UVMap"/>
+              <color sid="diffuse">0.03 0.03 0.03 1</color>
             </diffuse>
             <reflectivity>
               <float sid="specular">1</float>
@@ -267,11 +257,6 @@
       </profile_COMMON>
     </effect>
   </library_effects>
-  <library_images>
-    <image id="CF_png" name="CF_png">
-      <init_from>CF.png</init_from>
-    </image>
-  </library_images>
   <library_materials>
     <material id="LandingFoam-material" name="LandingFoam">
       <instance_effect url="#LandingFoam-effect"/>

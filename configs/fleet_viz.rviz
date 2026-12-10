@@ -7,7 +7,7 @@ Panels:
         - /Global Options1
         - /Status1
       Splitter Ratio: 0.5
-    Tree Height: 1060
+    Tree Height: 305
 Visualization Manager:
   Class: ""
   Displays:
@@ -362,25 +362,56 @@ Visualization Manager:
       Update Interval: 0
       Value: true
       Visual Enabled: true
+    - Class: rviz_default_plugins/Image
+      Enabled: true
+      Name: Tugboat Camera
+      Normalize Range: true
+      Topic:
+        Depth: 2
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /tug_boat/camera
+      Value: true
+    - Alpha: 1
+      Autocompute Intensity Bounds: false
+      Autocompute Value Bounds:
+        Max Value: -2.345766305923462
+        Min Value: -17.894426345825195
+        Value: true
+      Axis: Z
+      Channel Name: intensity
+      Class: rviz_default_plugins/PointCloud2
+      Color: 255; 255; 255
+      Color Transformer: AxisColor
+      Decay Time: 0
+      Enabled: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Max Intensity: 0
+      Min Color: 0; 0; 0
+      Min Intensity: 0
+      Name: Tugboat Sonar
+      Position Transformer: XYZ
+      Selectable: true
+      Size (Pixels): 3
+      Size (m): 0.009999999776482582
+      Style: Points
+      Topic:
+        Depth: 2
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /tug_boat/sonar/points
+      Use Fixed Frame: true
+      Use rainbow: true
+      Value: true
     - Class: rviz_default_plugins/MarkerArray
       Enabled: true
       Name: Fleet trajectories
       Namespaces:
-        nautilus/label: true
-        nautilus/planned: true
-        nautilus/travelled: true
-        tug_boat/label: true
-        tug_boat/planned: true
-        tug_boat/travelled: true
-        uuv/label: true
-        uuv/planned: true
-        uuv/travelled: true
-        x500_1/label: true
-        x500_1/planned: true
-        x500_1/travelled: true
-        x500_2/label: true
-        x500_2/planned: true
-        x500_2/travelled: true
+        {}
       Topic:
         Depth: 5
         Durability Policy: Transient Local
@@ -405,33 +436,34 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 111.11246490478516
+      Distance: 156.10501098632812
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
         Swap Stereo Eyes: false
         Value: false
       Focal Point:
-        X: 20.61779022216797
-        Y: 9.020934104919434
-        Z: -0.2975004315376282
+        X: 6.658138751983643
+        Y: -0.5629277229309082
+        Z: -0.7021955251693726
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.6000000238418579
+      Pitch: 0.5750000476837158
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz_default_plugins)
-      Yaw: 4.699999809265137
+      Yaw: 4.730000019073486
     Saved: ~
 Window Geometry:
+  Tugboat Camera:
+    collapsed: false
   Displays:
     collapsed: false
-  Height: 1444
+  Height: 1016
   Hide Left Dock: false
   Hide Right Dock: false
-  QMainWindow State: 000000ff00000000fd00000001000000000000027500000512fc0200000001fb000000100044006900730070006c0061007900730100000069000005120000017800ffffff0000057f0000051200000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
-  Width: 2048
-  X: 5888
-  Y: 269
+  Width: 925
+  X: 995
+  Y: 27
