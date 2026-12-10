@@ -37,7 +37,7 @@
       <collision name="floater_collision">
         <geometry>
           <cylinder>
-            <radius>8.8</radius>
+            <radius>8.95</radius>
             <length>12.4</length>
           </cylinder>
         </geometry>

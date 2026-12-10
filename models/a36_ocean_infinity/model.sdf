@@ -12,10 +12,21 @@
       </sensor>
       <collision name="vessel_collision">
         <geometry>
-          <mesh>
-            <uri>model://a36_ocean_infinity/meshes/a36_ocean_infinity.stl</uri>
-          </mesh>
+          <!-- Two low-cost deck volumes. Their lower faces share Z=-2.81 m;
+               the aft/high volume supports the UAV spawn positions. -->
+          <box>
+            <size>18.0 9.2 3.25</size>
+          </box>
         </geometry>
+        <pose>-9.0 0.0 -1.185 0 0 0</pose>
+      </collision>
+      <collision name="vessel_collision_forward">
+        <geometry>
+          <box>
+            <size>18.0 9.2 2.90</size>
+          </box>
+        </geometry>
+        <pose>9.0 0.0 -1.36 0 0 0</pose>
       </collision>
       <visual name="vessel_visual">
         <geometry>

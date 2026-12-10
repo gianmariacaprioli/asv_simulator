@@ -6,7 +6,7 @@
       <collision name="harbour_collision">
         <geometry>
           <mesh>
-            <uri>model://viana_port_terrain/meshes/viana_do_castelo_portndepths.stl</uri>
+            <uri>model://viana_port_terrain/meshes/viana_port_terrain_collision.stl</uri>
           </mesh>
         </geometry>
       </collision>
