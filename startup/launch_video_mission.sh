@@ -18,6 +18,22 @@ if (( $# > 2 )) || [[ ! "$countdown" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
   exit 2
 fi
 
+launch_args=(
+  ros2 launch vessel_system fleet_inspection.launch.py "world:=$world"
+  start_gz_gui:=true start_rviz:=true show_trajectories:=true
+  camera_director:=true "countdown:=$countdown"
+)
+entrypoint=/ros_entrypoint_workspace.sh
+
+if [[ -f /.dockerenv && -x "$entrypoint" ]]; then
+  exec "$entrypoint" "${launch_args[@]}"
+fi
+
+docker_args=(exec -i)
+if [[ -t 0 && -t 1 ]]; then
+  docker_args+=(-t)
+fi
+
 python3 - <<'PY' &
 import ctypes as c
 from ctypes.util import find_library
@@ -86,6 +102,4 @@ PY
 layout_pid=$!
 trap 'kill "$layout_pid" 2>/dev/null || true' EXIT
 
-docker exec -it uvs_system /ros_entrypoint_workspace.sh ros2 launch \
-  vessel_system fleet_inspection.launch.py "world:=$world" \
-  start_gz_gui:=true start_rviz:=true show_trajectories:=true camera_director:=true "countdown:=$countdown"
+docker "${docker_args[@]}" uvs_system "$entrypoint" "${launch_args[@]}"
