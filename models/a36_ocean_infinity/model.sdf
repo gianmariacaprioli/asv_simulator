@@ -29,15 +29,13 @@
         <pose>9.0 0.0 -1.36 0 0 0</pose>
       </collision>
       <visual name="vessel_visual">
+        <pose>0.0703832636 0.236285 -0.6502444882 0 0 0</pose>
         <geometry>
           <mesh>
-            <uri>model://a36_ocean_infinity/meshes/a36_ocean_infinity.stl</uri>
+            <uri>model://a36_ocean_infinity/meshes/a36_ocean_infinity.glb</uri>
+            <scale>1.00390795 1.17949359 1.019166142</scale>
           </mesh>
         </geometry>
-        <material>
-          <ambient>0.36 0.40 0.44 1</ambient>
-          <diffuse>0.54 0.60 0.66 1</diffuse>
-        </material>
       </visual>
     </link>
   </model>

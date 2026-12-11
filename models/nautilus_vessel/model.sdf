@@ -4,7 +4,9 @@
     <static>false</static>
     <self_collide>false</self_collide>
     <allow_auto_disable>false</allow_auto_disable>
-    <!-- Provisional thrust curve for simulation checkout. -->
+    <!-- Campos et al., doi:10.1002/rob.22304, section 3.2.1: 520 W
+         propulsive power per motor and 3 m/s maximum speed. The force
+         at that speed sets a nominal thrust scale, not a measured motor curve. -->
     <!-- Actuators.velocity uses signed commands in [-1, 1], port then starboard. -->
     <plugin filename="libGenericMotorModelPlugin.so" name="gz::sim::systems::GenericMotorModel">
       <jointName>propeller_left_joint</jointName>
@@ -18,8 +20,8 @@
       <maxRotVelocity>1</maxRotVelocity>
       <rotorVelocitySlowdownSim>0.05</rotorVelocitySlowdownSim>
       <thrustAxis>1 0 0</thrustAxis>
-      <positiveThrustPolynomial>[0, 150, 0, 0]</positiveThrustPolynomial>
-      <negativeThrustPolynomial>[0, 150, 0, 0]</negativeThrustPolynomial>
+      <positiveThrustPolynomial>[0, 173.333333, 0, 0]</positiveThrustPolynomial>
+      <negativeThrustPolynomial>[0, 173.333333, 0, 0]</negativeThrustPolynomial>
     </plugin>
     <plugin filename="libGenericMotorModelPlugin.so" name="gz::sim::systems::GenericMotorModel">
       <jointName>propeller_right_joint</jointName>
@@ -33,36 +35,122 @@
       <maxRotVelocity>1</maxRotVelocity>
       <rotorVelocitySlowdownSim>0.05</rotorVelocitySlowdownSim>
       <thrustAxis>1 0 0</thrustAxis>
-      <positiveThrustPolynomial>[0, 150, 0, 0]</positiveThrustPolynomial>
-      <negativeThrustPolynomial>[0, 150, 0, 0]</negativeThrustPolynomial>
+      <positiveThrustPolynomial>[0, 173.333333, 0, 0]</positiveThrustPolynomial>
+      <negativeThrustPolynomial>[0, 173.333333, 0, 0]</negativeThrustPolynomial>
     </plugin>
 
     <!-- Initial height from the upright box displacement calculation. -->
-    <pose>0 0 0.079753 0 0 0</pose>
+    <pose>0 0 0.127311 0 0 0</pose>
 
     <link name="base_link">
       <sensor name="imu_sensor" type="imu">
+        <pose>0.04 0 0.22 0 0 0</pose>
         <always_on>true</always_on>
-        <update_rate>250</update_rate>
+        <update_rate>20</update_rate>
       </sensor>
       <sensor name="navsat_sensor" type="navsat">
+        <pose>0 0 0.3 0 0 0</pose>
         <always_on>true</always_on>
+        <update_rate>3</update_rate>
+      </sensor>
+
+      <!-- Campos et al., Fig. 2 and section 3.2.1. Mount coordinates
+           are CAD estimates. The stereo baseline is 0.50 m. The MBES
+           is a geometric proxy below the centre moon pool, based on the
+           tugboat GPU lidar sonar. It does not simulate acoustics. -->
+      <sensor name="lidar_3d" type="gpu_lidar">
+        <pose>0 0 1.08 0 0 0</pose>
+        <always_on>false</always_on>
+        <visualize>false</visualize>
         <update_rate>10</update_rate>
+        <topic>/nautilus/lidar</topic>
+        <lidar>
+          <scan>
+            <horizontal><samples>1024</samples><min_angle>-3.14159265359</min_angle><max_angle>3.14159265359</max_angle></horizontal>
+            <vertical><samples>128</samples><min_angle>-0.3926990817</min_angle><max_angle>0.3926990817</max_angle></vertical>
+          </scan>
+          <range><min>0.1</min><max>200</max><resolution>0.025</resolution></range>
+        </lidar>
+      </sensor>
+
+      <sensor name="rgb_left" type="camera">
+        <pose>1.0 0.25 0.35 0 0 0</pose>
+        <always_on>false</always_on>
+        <update_rate>30</update_rate>
+        <topic>/nautilus/rgb_left/image</topic>
+        <camera>
+          <horizontal_fov>0.67</horizontal_fov>
+          <image><width>1440</width><height>1080</height><format>R8G8B8</format></image>
+          <clip><near>0.1</near><far>150</far></clip>
+        </camera>
+      </sensor>
+
+      <sensor name="rgb_right" type="camera">
+        <pose>1.0 -0.25 0.35 0 0 0</pose>
+        <always_on>false</always_on>
+        <update_rate>30</update_rate>
+        <topic>/nautilus/rgb_right/image</topic>
+        <camera>
+          <horizontal_fov>0.67</horizontal_fov>
+          <image><width>1440</width><height>1080</height><format>R8G8B8</format></image>
+          <clip><near>0.1</near><far>150</far></clip>
+        </camera>
+      </sensor>
+
+      <sensor name="thermal" type="thermal_camera">
+        <pose>1.0 0 0.4 0 0 0</pose>
+        <always_on>false</always_on>
+        <update_rate>30</update_rate>
+        <topic>/nautilus/thermal/image</topic>
+        <camera>
+          <horizontal_fov>0.68</horizontal_fov>
+          <image><width>336</width><height>256</height><format>L_INT16</format></image>
+          <clip><near>0.1</near><far>150</far></clip>
+        </camera>
+      </sensor>
+
+      <sensor name="mbes" type="gpu_lidar">
+        <pose>0 0 -0.42 0 1.57079632679 0</pose>
+        <always_on>false</always_on>
+        <visualize>false</visualize>
+        <update_rate>20</update_rate>
+        <topic>/nautilus/mbes</topic>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>32</samples>
+              <resolution>1</resolution>
+              <min_angle>-1.0471975512</min_angle>
+              <max_angle>1.0471975512</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>1</samples>
+              <resolution>1</resolution>
+              <min_angle>0</min_angle>
+              <max_angle>0</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.5</min>
+            <max>100</max>
+            <resolution>0.2</resolution>
+          </range>
+        </lidar>
       </sensor>
 
       <inertial>
         <!-- Effective ballast and forward trim for the stock buoyancy system. -->
         <pose>0.1057 0 -0.300 0 0 0</pose>
-        <!-- Two 1 g propeller links keep total model mass equal to 260 kg. -->
-        <mass>259.998</mass>
+        <!-- Two 1 g propeller links keep total model mass equal to 130 kg. -->
+        <mass>129.998</mass>
         <inertia>
-          <!-- Estimated from the CAD waterplane and nominal vessel mass. -->
-          <ixx>27.0</ixx>
+          <!-- Existing CAD inertia estimate scaled to the paper’s nominal mass. -->
+          <ixx>13.5</ixx>
           <ixy>0</ixy>
           <ixz>0</ixz>
-          <iyy>140.0</iyy>
+          <iyy>70.0</iyy>
           <iyz>0</iyz>
-          <izz>164.0</izz>
+          <izz>82.0</izz>
         </inertia>
       </inertial>
 
@@ -78,20 +166,13 @@
       </collision>
 
       <visual name="hull_visual">
-        <!-- Align the assembled CAD to the shaft axis and model frame.
-             The exported hull already contains both visible motor assemblies. -->
-        <pose>-0.404 0 -0.470 0 0 1.094045</pose>
+        <pose>0.00181574803 0.0049 -0.0113276245 0 0 0</pose>
         <geometry>
           <mesh>
-            <uri>model://nautilus_vessel/meshes/nautilus_vessel_hull_simplified.stl</uri>
-            <scale>0.001 0.001 0.001</scale>
+            <uri>model://nautilus_vessel/meshes/nautilus_vessel.glb</uri>
+            <scale>0.984251969 0.977653631 1.03055953</scale>
           </mesh>
         </geometry>
-        <material>
-          <ambient>0.12 0.32 0.48 1</ambient>
-          <diffuse>0.18 0.48 0.70 1</diffuse>
-          <specular>0.25 0.25 0.25 1</specular>
-        </material>
       </visual>
     </link>
 
@@ -110,17 +191,13 @@
       </inertial>
 
       <visual name="propeller_left_visual">
-        <!-- The propeller STL shaft is on CAD Y. Rotate it onto body X. -->
-        <pose>0 0 0 0 0 1.57079632679</pose>
+        <pose>0.004821771845 1.387778781e-17 0 0 0 0</pose>
         <geometry>
           <mesh>
-            <uri>model://nautilus_vessel/meshes/nautilus_propeller_left.stl</uri>
-            <scale>0.001 0.001 0.001</scale>
+            <uri>model://nautilus_vessel/meshes/nautilus_propeller_left.glb</uri>
+            <scale>0.9643543689 1.000769169 0.8301704703</scale>
           </mesh>
         </geometry>
-        <material>
-          <diffuse>0.25 0.25 0.25 1</diffuse>
-        </material>
       </visual>
     </link>
 
@@ -139,17 +216,13 @@
       </inertial>
 
       <visual name="propeller_right_visual">
-        <!-- The propeller STL shaft is on CAD Y. Rotate it onto body X. -->
-        <pose>0 0 0 0 0 1.57079632679</pose>
+        <pose>0.004821771845 1.387778781e-17 0 0 0 0</pose>
         <geometry>
           <mesh>
-            <uri>model://nautilus_vessel/meshes/nautilus_propeller_right.stl</uri>
-            <scale>0.001 0.001 0.001</scale>
+            <uri>model://nautilus_vessel/meshes/nautilus_propeller_right.glb</uri>
+            <scale>0.9643543689 1.000769169 0.8301704703</scale>
           </mesh>
         </geometry>
-        <material>
-          <diffuse>0.25 0.25 0.25 1</diffuse>
-        </material>
       </visual>
     </link>
 
@@ -184,8 +257,9 @@
     <plugin filename="gz-sim-hydrodynamics-system"
             name="gz::sim::systems::Hydrodynamics">
       <link_name>base_link</link_name>
-      <xU>-100</xU>
-      <xUabsU>-55</xUabsU>
+      <!-- Surge damping calibrated against the 3 m/s straight-line trial. -->
+      <xU>-39.245283</xU>
+      <xUabsU>-21.584906</xUabsU>
       <yV>-250</yV>
       <yVabsV>-220</yVabsV>
       <zW>-400</zW>
@@ -194,8 +268,8 @@
       <kPabsP>-120</kPabsP>
       <!-- Surge drag acts below the link origin, at effective body Z = -0.17 m.
            M_y = z * F_x, using the same signed derivatives as xU/xUabsU. -->
-      <mU>17.0</mU>
-      <mUabsU>9.35</mUabsU>
+      <mU>6.671698</mU>
+      <mUabsU>3.669434</mUabsU>
       <mQ>-200</mQ>
       <mQabsQ>-180</mQabsQ>
       <nR>-120</nR>

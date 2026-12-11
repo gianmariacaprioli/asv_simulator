@@ -2,13 +2,10 @@
 <robot name="durius">
   <link name="base_link">
     <visual>
-      <origin xyz="-0.623164 0.279401 -0.023381" rpy="0 0 0"/>
+      <origin xyz="-0.3783176052 0.3958457342 -0.08825921234" rpy="1.570796327 0 0"/>
       <geometry>
-        <mesh filename="package://asv_simulator/models/durius/meshes/DURIUS_simplified.stl" scale="1 1 1"/>
+        <mesh filename="package://asv_simulator/models/durius/meshes/durius.glb" scale="1.046249548 1.011555442 1.013012422"/>
       </geometry>
-      <material name="durius_material">
-        <color rgba="0.55 0.58 0.62 1"/>
-      </material>
     </visual>
   </link>
 </robot>

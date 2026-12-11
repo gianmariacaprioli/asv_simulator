@@ -6,13 +6,10 @@
 
   <link name="a36_ocean_infinity/base_link">
     <visual>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0.0703832636 0.236285 -0.6502444882" rpy="0 0 0"/>
       <geometry>
-        <mesh
-          filename="package://asv_simulator/models/a36_ocean_infinity/meshes/a36_ocean_infinity.stl"
-          scale="1 1 1"/>
+        <mesh filename="package://asv_simulator/models/a36_ocean_infinity/meshes/a36_ocean_infinity.glb" scale="1.00390795 1.17949359 1.019166142"/>
       </geometry>
-      <material name="a36_grey"/>
     </visual>
   </link>
 </robot>

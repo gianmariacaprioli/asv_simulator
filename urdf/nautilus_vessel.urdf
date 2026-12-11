@@ -11,20 +11,17 @@
   <link name="base_link">
     <inertial>
       <origin xyz="0.1057 0 -0.300" rpy="0 0 0"/>
-      <mass value="259.998"/>
+      <mass value="129.998"/>
       <inertia
-        ixx="27.0" ixy="0" ixz="0"
-        iyy="88.0" iyz="0" izz="215.0"/>
+        ixx="13.5" ixy="0" ixz="0"
+        iyy="70.0" iyz="0" izz="82.0"/>
     </inertial>
 
     <visual>
-      <origin xyz="-0.404 0 -0.470" rpy="0 0 1.094045"/>
+      <origin xyz="0.00181574803 0.0049 -0.0113276245" rpy="0 0 0"/>
       <geometry>
-        <mesh
-          filename="package://asv_simulator/models/nautilus_vessel/meshes/nautilus_vessel_hull_simplified.stl"
-          scale="0.001 0.001 0.001"/>
+        <mesh filename="package://asv_simulator/models/nautilus_vessel/meshes/nautilus_vessel.glb" scale="0.984251969 0.977653631 1.03055953"/>
       </geometry>
-      <material name="nautilus_blue"/>
     </visual>
 
     <collision name="collision_hull">
@@ -45,12 +42,10 @@
     </inertial>
 
     <visual>
-      <origin xyz="0 0 0" rpy="0 0 1.57079632679"/>
+      <origin xyz="0.004821771845 1.387778781e-17 0" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="package://asv_simulator/models/nautilus_vessel/meshes/nautilus_propeller_left.stl"
-              scale="0.001 0.001 0.001"/>
+        <mesh filename="package://asv_simulator/models/nautilus_vessel/meshes/nautilus_propeller_left.glb" scale="0.9643543689 1.000769169 0.8301704703"/>
       </geometry>
-      <material name="propeller_dark"/>
     </visual>
   </link>
 
@@ -64,12 +59,10 @@
     </inertial>
 
     <visual>
-      <origin xyz="0 0 0" rpy="0 0 1.57079632679"/>
+      <origin xyz="0.004821771845 1.387778781e-17 0" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="package://asv_simulator/models/nautilus_vessel/meshes/nautilus_propeller_right.stl"
-              scale="0.001 0.001 0.001"/>
+        <mesh filename="package://asv_simulator/models/nautilus_vessel/meshes/nautilus_propeller_right.glb" scale="0.9643543689 1.000769169 0.8301704703"/>
       </geometry>
-      <material name="propeller_dark"/>
     </visual>
   </link>
 
@@ -87,5 +80,54 @@
     <child link="propeller_right_link"/>
     <axis xyz="1 0 0"/>
     <limit lower="-1e16" upper="1e16" effort="1000" velocity="1000"/>
+  </joint>
+
+  <link name="base_link/imu_sensor"/>
+  <joint name="imu_sensor_mount" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_link/imu_sensor"/>
+    <origin xyz="0.04 0 0.22" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link/navsat_sensor"/>
+  <joint name="navsat_sensor_mount" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_link/navsat_sensor"/>
+    <origin xyz="0 0 0.3" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link/lidar_3d"/>
+  <joint name="lidar_3d_mount" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_link/lidar_3d"/>
+    <origin xyz="0 0 1.08" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link/rgb_left"/>
+  <joint name="rgb_left_mount" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_link/rgb_left"/>
+    <origin xyz="1.0 0.25 0.35" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link/rgb_right"/>
+  <joint name="rgb_right_mount" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_link/rgb_right"/>
+    <origin xyz="1.0 -0.25 0.35" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link/thermal"/>
+  <joint name="thermal_mount" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_link/thermal"/>
+    <origin xyz="1.0 0 0.4" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link/mbes"/>
+  <joint name="mbes_mount" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_link/mbes"/>
+    <origin xyz="0 0 -0.42" rpy="0 1.57079632679 0"/>
   </joint>
 </robot>

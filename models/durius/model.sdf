@@ -59,18 +59,13 @@
         17.84 x 17.17 x 12.38 m. Its bounds are recentered on the cylinder.
       -->
       <visual name="floater_visual">
-        <pose>-0.623164 0.279401 -0.023381 0 0 0</pose>
+        <pose>-0.3783176052 0.3958457342 -0.08825921234 1.570796327 0 0</pose>
         <geometry>
           <mesh>
-            <uri>model://durius/meshes/DURIUS_simplified.stl</uri>
-            <scale>1 1 1</scale>
+            <uri>model://durius/meshes/durius.glb</uri>
+            <scale>1.046249548 1.011555442 1.013012422</scale>
           </mesh>
         </geometry>
-        <material>
-          <ambient>0.35 0.38 0.42 1</ambient>
-          <diffuse>0.55 0.58 0.62 1</diffuse>
-          <specular>0.25 0.25 0.25 1</specular>
-        </material>
       </visual>
     </link>
 

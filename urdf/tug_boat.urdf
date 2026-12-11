@@ -14,9 +14,9 @@
       </geometry>
     </collision>
     <visual>
-      <origin xyz="-2.5 0 0.78" rpy="0 0 0"/>
+      <origin xyz="-0.05202830316 0.24547122 -0.008827386604" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="package://asv_simulator/models/tug_boat/meshes/vessel_simplified.stl" scale="0.0556 0.0556 0.0556"/>
+        <mesh filename="package://asv_simulator/models/tug_boat/meshes/tug_boat.glb" scale="1.007562396 0.9967768082 1.007458887"/>
       </geometry>
     </visual>
   </link>
@@ -28,9 +28,9 @@
       <inertia ixx="0.001" ixy="0.000000001" ixz="0.0000000001" iyy="0.001" iyz="0.0000000001" izz="0.001"/>
     </inertial>
     <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0 0 3.14"/>
+      <origin xyz="0.1163380937 0 0" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="package://asv_simulator/models/tug_boat/meshes/vessel_propeller_simplified.stl" scale="0.1 0.1 0.1"/>
+        <mesh filename="package://asv_simulator/models/tug_boat/meshes/tug_propeller_left.glb" scale="1.81141874 1.81141874 1.81141874"/>
       </geometry>
     </visual>
   </link>
@@ -42,9 +42,9 @@
       <inertia ixx="0.001" ixy="0.000000001" ixz="0.0000000001" iyy="0.001" iyz="0.0000000001" izz="0.001"/>
     </inertial>
     <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0 0.0 3.14"/>
+      <origin xyz="0.1163380937 0 0" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="package://asv_simulator/models/tug_boat/meshes/vessel_propeller_simplified.stl" scale="0.1 0.1 0.1"/>
+        <mesh filename="package://asv_simulator/models/tug_boat/meshes/tug_propeller_right.glb" scale="1.81141874 1.81141874 1.81141874"/>
       </geometry>
     </visual>
   </link>
@@ -111,10 +111,12 @@
     <child link="sonar_link"/>
   </joint>
 
-  <joint name="camera_joint" type="fixed">
+  <joint name="camera_joint" type="revolute">
     <origin xyz="6.0 0 1.8" rpy="0 0 0"/>
     <parent link="base_link"/>
     <child link="camera_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0" upper="0" effort="1" velocity="1"/>
   </joint>
 
 <joint name="lidar_joint" type="fixed">
