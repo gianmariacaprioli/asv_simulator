@@ -7,7 +7,7 @@ Panels:
         - /Global Options1
         - /Status1
       Splitter Ratio: 0.5
-    Tree Height: 305
+    Tree Height: 382
 Visualization Manager:
   Class: ""
   Displays:
@@ -364,6 +364,9 @@ Visualization Manager:
       Visual Enabled: true
     - Class: rviz_default_plugins/Image
       Enabled: true
+      Max Value: 1
+      Median window: 5
+      Min Value: 0
       Name: Tugboat Camera
       Normalize Range: true
       Topic:
@@ -376,14 +379,14 @@ Visualization Manager:
     - Alpha: 1
       Autocompute Intensity Bounds: false
       Autocompute Value Bounds:
-        Max Value: -2.345766305923462
-        Min Value: -17.894426345825195
+        Max Value: -4.3189849853515625
+        Min Value: -4.370277404785156
         Value: true
       Axis: Z
       Channel Name: intensity
       Class: rviz_default_plugins/PointCloud2
       Color: 255; 255; 255
-      Color Transformer: AxisColor
+      Color Transformer: FlatColor
       Decay Time: 0
       Enabled: true
       Invert Rainbow: false
@@ -411,7 +414,21 @@ Visualization Manager:
       Enabled: true
       Name: Fleet trajectories
       Namespaces:
-        {}
+        nautilus/label: true
+        nautilus/planned: true
+        nautilus/travelled: true
+        tug_boat/label: true
+        tug_boat/planned: true
+        tug_boat/travelled: true
+        uuv/label: true
+        uuv/planned: true
+        uuv/travelled: true
+        x500_1/label: true
+        x500_1/planned: true
+        x500_1/travelled: true
+        x500_2/label: true
+        x500_2/planned: true
+        x500_2/travelled: true
       Topic:
         Depth: 5
         Durability Policy: Transient Local
@@ -443,27 +460,28 @@ Visualization Manager:
         Swap Stereo Eyes: false
         Value: false
       Focal Point:
-        X: 6.658138751983643
-        Y: -0.5629277229309082
-        Z: -0.7021955251693726
+        X: 23.59821891784668
+        Y: 3.00484299659729
+        Z: 8.316170692443848
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.5750000476837158
+      Pitch: 0.5800000429153442
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz_default_plugins)
-      Yaw: 4.730000019073486
+      Yaw: 5.894999980926514
     Saved: ~
 Window Geometry:
-  Tugboat Camera:
-    collapsed: false
   Displays:
     collapsed: false
   Height: 1016
   Hide Left Dock: false
   Hide Right Dock: false
-  Width: 925
-  X: 995
+  QMainWindow State: 000000ff00000000fd000000010000000000000156000003a2fc0200000002fb0000001c0054007500670062006f00610074002000430061006d006500720061010000003b000001590000002800fffffffb000000100044006900730070006c006100790073010000019a00000243000000c700ffffff00000381000003a200000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  Tugboat Camera:
+    collapsed: false
+  Width: 1245
+  X: 1315
   Y: 27

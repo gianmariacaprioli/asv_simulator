@@ -68,30 +68,25 @@ def generate_launch_description():
         if config:
             cmd.extend(['--gui-config', config])
         processes = [ExecuteProcess(cmd=cmd, output='screen')]
-        if is_viana.perform(context).lower() == 'true':
+        viana = is_viana.perform(context).lower() == 'true'
+        director = IfCondition(LaunchConfiguration('camera_director')).evaluate(context)
+        if viana:
             # Apply the overview after CameraTracking has initialized.
             pose = (
                 'pose: {position: {x: -34, y: -48, z: 25}, '
                 'orientation: {x: -0.09085912, y: 0.17667519, z: 0.44822213, w: 0.87156607}}'
             )
-            processes.append(ExecuteProcess(
-                cmd=['bash', '-c', '''
-                    # Wait for the rendering camera, as the service can appear before the scene.
-                    timeout 20 gz topic -e -n 1 -t /gui/camera/pose >/dev/null || exit 1
-                    for ((attempt = 0; attempt < 12; attempt++)); do
-                        response=$(gz service -s /gui/move_to/pose --reqtype gz.msgs.GUICamera \
-                            --reptype gz.msgs.Boolean --timeout 750 -r "$1" 2>/dev/null)
-                        if [[ "$response" == *"data: true"* ]]; then
-                            exit 0
-                        fi
-                        sleep 0.5
-                    done
-                    echo 'Gazebo camera service unavailable' >&2
-                    exit 1
-                ''', 'viana-overview', pose],
-                name='set_viana_overview',
-                output='screen',
-            ))
+        else:
+            pose = (
+                'pose: {position: {x: -108, y: -95, z: 98}, '
+                'orientation: {x: -0.10004598, y: 0.19941728, z: 0.43711990, w: 0.87129199}}'
+            )
+        processes.append(ExecuteProcess(
+            cmd=[os.path.join(pkg_asv_sim_prefix, 'lib', 'asv_simulator', 'fleet_camera.py'),
+                 pose, str(director).lower()],
+            name='fleet_camera',
+            output='screen',
+        ))
         return processes
 
     gz_gui = OpaqueFunction(
@@ -182,6 +177,7 @@ def generate_launch_description():
     spawn_nautilus = optional_spawn_launch(
         'spawn_nautilus.launch.py',
         LaunchConfiguration('spawn_nautilus'),
+        nautilus_perception=LaunchConfiguration('nautilus_perception'),
         x=IfElseSubstitution(is_viana, '-37.0', '-10.0'),
         y=IfElseSubstitution(is_viana, '-17.0', '0.0'),
     )
@@ -309,6 +305,8 @@ def generate_launch_description():
             default_value='vessel_viz.rviz',
             description='RViz configuration file inside the simulator configs directory.',
         ),
+        DeclareLaunchArgument('nautilus_perception', default_value='false'),
+        DeclareLaunchArgument('camera_director', default_value='false'),
         DeclareLaunchArgument(
             'gui_render_engine',
             default_value=IfElseSubstitution(is_viana, 'ogre2', 'ogre'),
@@ -319,7 +317,7 @@ def generate_launch_description():
             default_value=IfElseSubstitution(
                 is_viana,
                 os.path.join(pkg_asv_sim, 'configs', 'viana_gazebo.gui.config'),
-                '',
+                os.path.join(pkg_asv_sim, 'configs', 'ocean_gazebo.gui.config'),
             ),
             description='Gazebo GUI configuration file.',
         ),

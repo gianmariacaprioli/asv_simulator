@@ -57,6 +57,7 @@ install(PROGRAMS
   scripts/gazebo_odom_x500.py
   scripts/odometry_tf_broadcaster.py
   scripts/global_frame_manager.py
+  scripts/fleet_camera.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
