@@ -21,18 +21,14 @@
           </box>
         </geometry>
       </collision>
-      <visual name='visual_hull'>
-        <pose>-2.5 0 0.78000000000000003 0 0 0</pose>
+      <visual name="visual_hull">
+        <pose>-0.05202830316 0.24547122 -0.008827386604 0 0 0</pose>
         <geometry>
           <mesh>
-            <uri>tug_boat/meshes/vessel_simplified.stl</uri>
-            <scale>0.055599999999999997 0.055599999999999997 0.055599999999999997</scale>
+            <uri>model://tug_boat/meshes/tug_boat.glb</uri>
+            <scale>1.007562396 0.9967768082 1.007458887</scale>
           </mesh>
         </geometry>
-        <material>
-          <ambient>0.200000003 0.200000003 0.800000012 1</ambient>
-          <diffuse>0.200000003 0.200000003 0.800000012 1</diffuse>
-        </material>
       </visual>
     </link>
     <link name='left_propeller'>
@@ -48,18 +44,14 @@
           <iyz>1e-10</iyz>
         </inertia>
       </inertial>
-      <visual name='left_prop_visual'>
-        <pose>0 0 0 0 0 3.1400000000000001</pose>
+      <visual name="left_prop_visual">
+        <pose>0.1163380937 0 0 0 0 0</pose>
         <geometry>
           <mesh>
-            <uri>tug_boat/meshes/vessel_propeller_simplified.stl</uri>
-            <scale>0.10000000000000001 0.10000000000000001 0.10000000000000001</scale>
+            <uri>model://tug_boat/meshes/tug_propeller_left.glb</uri>
+            <scale>1.81141874 1.81141874 1.81141874</scale>
           </mesh>
         </geometry>
-        <material>
-          <ambient>0.200000003 0.200000003 0.800000012 1</ambient>
-          <diffuse>0.200000003 0.200000003 0.800000012 1</diffuse>
-        </material>
       </visual>
     </link>
     <link name='right_propeller'>
@@ -75,18 +67,14 @@
           <iyz>1e-10</iyz>
         </inertia>
       </inertial>
-      <visual name='right_prop_visual'>
-        <pose>0 0 0 0 0 3.1400000000000001</pose>
+      <visual name="right_prop_visual">
+        <pose>0.1163380937 0 0 0 0 0</pose>
         <geometry>
           <mesh>
-            <uri>tug_boat/meshes/vessel_propeller_simplified.stl</uri>
-            <scale>0.10000000000000001 0.10000000000000001 0.10000000000000001</scale>
+            <uri>model://tug_boat/meshes/tug_propeller_right.glb</uri>
+            <scale>1.81141874 1.81141874 1.81141874</scale>
           </mesh>
         </geometry>
-        <material>
-          <ambient>0.200000003 0.200000003 0.800000012 1</ambient>
-          <diffuse>0.200000003 0.200000003 0.800000012 1</diffuse>
-        </material>
       </visual>
     </link>
     <joint name='left_engine_joint' type='revolute'>
