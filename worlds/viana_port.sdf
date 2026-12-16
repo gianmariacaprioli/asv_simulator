@@ -43,37 +43,13 @@
       <enable>nautilus_vessel::base_link</enable>
     </plugin>
 
-    <include>
-      <uri>model://viana_port_terrain</uri>
-    </include>
-
-    <!-- Fixed inspection target, with its bottom above the local seabed. -->
+    <!-- Fixed inspection target at the centre of the Viana routes. -->
     <include>
       <uri>model://durius</uri>
       <name>durius</name>
       <pose>0 0 1.8 0 0 0</pose>
       <static>true</static>
     </include>
-
-    <model name="water_plane">
-      <static>true</static>
-      <link name="link">
-        <visual name="water_visual">
-          <geometry>
-            <plane>
-              <normal>0 0 1</normal>
-              <size>2000 2000</size>
-            </plane>
-          </geometry>
-          <material>
-            <ambient>0.0 0.3 0.6 0.4</ambient>
-            <diffuse>0.0 0.3 0.6 0.4</diffuse>
-            <specular>0.1 0.1 0.1 1.0</specular>
-          </material>
-          <cast_shadows>false</cast_shadows>
-        </visual>
-      </link>
-    </model>
 
     <light type="directional" name="sun">
       <cast_shadows>false</cast_shadows>
@@ -82,11 +58,6 @@
       <specular>0.2 0.2 0.2 1</specular>
       <direction>-0.5 0.1 -0.9</direction>
     </light>
-    <!-- North of the existing inspection routes. -->
-    <include>
-      <uri>model://a36_ocean_infinity</uri>
-      <pose>0 40 0 0 0 0</pose>
-    </include>
 
   </world>
 </sdf>

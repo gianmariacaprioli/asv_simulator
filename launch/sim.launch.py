@@ -51,6 +51,31 @@ def generate_launch_description():
         os.path.join(pkg_asv_sim_prefix, 'lib')
     )
 
+    # DURIUS and the turbine live in their respective worlds; other models are optional.
+    def scene_model(name, *, x='0', y='0', z='0'):
+        return Node(
+            package='ros_gz_sim', executable='create', name=f'spawn_{name}',
+            output='screen', condition=IfCondition(LaunchConfiguration('spawn_scene')),
+            arguments=[
+                '-world', world,
+                '-file', os.path.join(pkg_asv_sim, 'models', name, 'model.sdf'),
+                '-name', name, '-allow_renaming', 'false',
+                '-x', x, '-y', y, '-z', z,
+            ],
+        )
+
+    scene_models = [
+        scene_model('water_plane'),
+        scene_model('a36_ocean_infinity', y=IfElseSubstitution(is_viana, '40', '70')),
+        GroupAction(condition=IfCondition(is_viana), actions=[
+            scene_model('viana_port_terrain'),
+        ]),
+        GroupAction(condition=IfCondition(EqualsSubstitution(world, 'ocean_world')), actions=[
+            # Mesh peak is -66.23535 m: place the highest seabed point at -40 m.
+            scene_model('ocean_depths', z='26.23535'),
+        ]),
+    ]
+
     # Start physics independently. Gazebo's combined mode can wait for GUI
     # startup before loading the world, which also blocks entity creation.
     gz_sim = IncludeLaunchDescription(
@@ -141,6 +166,8 @@ def generate_launch_description():
         'spawn_durius.launch.py',
         OrSubstitution(is_viana, LaunchConfiguration('spawn_durius')),
         spawn_entity=NotSubstitution(is_viana),
+        x=IfElseSubstitution(is_viana, '0.0', '25.0'),
+        y='0.0', z='1.8',
     )
     windturbine_imu_topic = [
         '/world/', world, '/model/floating_windturbine/link/platform/sensor/imu_sensor/imu',
@@ -149,7 +176,7 @@ def generate_launch_description():
         '/world/', world, '/model/floating_windturbine/link/platform/sensor/navsat_sensor/navsat',
     ]
     windturbine_visualization = GroupAction(
-        condition=IfCondition(EqualsSubstitution(world, 'ocean_world')),
+        condition=IfCondition(AndSubstitution(LaunchConfiguration('spawn_scene'), EqualsSubstitution(world, 'ocean_world'))),
         actions=[
             Node(
                 package='ros_gz_bridge',
@@ -198,14 +225,14 @@ def generate_launch_description():
         executable='parameter_bridge',
         name='a36_gps_bridge',
         arguments=['/a36_ocean_infinity/gps/fix@sensor_msgs/msg/NavSatFix[gz.msgs.NavSat'],
-        condition=IfCondition(OrSubstitution(is_viana, EqualsSubstitution(world, 'ocean_world'))),
+        condition=IfCondition(LaunchConfiguration('spawn_scene')),
     )
 
     # The A36 is static in both supported maritime worlds. Gazebo does not
     # publish odometry for static models, so RViz receives its known world pose
     # through a static transform and its mesh through robot_state_publisher.
     a36_visualization = GroupAction(
-        condition=IfCondition(OrSubstitution(is_viana, EqualsSubstitution(world, 'ocean_world'))),
+        condition=IfCondition(LaunchConfiguration('spawn_scene')),
         actions=[
             Node(
                 package='tf2_ros',
@@ -326,6 +353,8 @@ def generate_launch_description():
             default_value='false',
             description='Include the tug_boat spawn launcher.',
         ),
+        DeclareLaunchArgument('spawn_scene', default_value='false',
+                              description='Create the scene models for a fleet mission.'),
         DeclareLaunchArgument(
             'spawn_uav',
             default_value='false',
@@ -354,6 +383,7 @@ def generate_launch_description():
         set_model_path,
         set_plugin_path,
         gz_sim,
+        *scene_models,
         gz_gui,
         spawn_tug_boat,
         spawn_uav,

@@ -47,26 +47,9 @@
       <enable>nautilus_vessel::base_link</enable>
     </plugin>
 
-    <model name="water_plane">
-      <static>true</static>
-      <pose>0 0 0.0 0 0 0</pose>
-      <link name="link">
-        <visual name="water_visual">
-          <geometry>
-            <plane>
-              <normal>0 0 1</normal>
-              <size>7000 7000</size>
-            </plane>
-          </geometry>
-          <material>
-            <ambient>0.0 0.3 0.6 0.4</ambient>
-            <diffuse>0.0 0.3 0.6 0.4</diffuse>
-            <specular>0.1 0.1 0.1 1.0</specular>
-          </material>
-          <cast_shadows>false</cast_shadows>
-        </visual>
-      </link>
-    </model>
+    <include>
+      <uri>model://floating_windturbine</uri>
+    </include>
 
     <light type="directional" name="sun">
       <cast_shadows>false</cast_shadows>
@@ -76,20 +59,6 @@
       <direction>-0.5 0.1 -0.9</direction>
     </light>
 
-    <!-- The highest vertex in the seabed STL is at z=-66.23535 m. -->
-    <include>
-      <uri>model://ocean_depths</uri>
-      <pose>0 0 56.23535 0 0 0</pose>
-    </include>
-
-    <include>
-      <uri>model://floating_windturbine</uri>
-    </include>
-    <!-- North of the existing inspection routes. -->
-    <include>
-      <uri>model://a36_ocean_infinity</uri>
-      <pose>0 70 0 0 0 0</pose>
-    </include>
 
   </world>
 </sdf>

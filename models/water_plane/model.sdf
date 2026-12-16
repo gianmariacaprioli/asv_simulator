@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="water_plane">
+    <static>true</static>
+    <link name="link">
+      <visual name="water_visual">
+        <geometry><plane><normal>0 0 1</normal><size>7000 7000</size></plane></geometry>
+        <material>
+          <ambient>0.0 0.3 0.6 0.4</ambient>
+          <diffuse>0.0 0.3 0.6 0.4</diffuse>
+          <specular>0.1 0.1 0.1 1.0</specular>
+        </material>
+        <cast_shadows>false</cast_shadows>
+      </visual>
+    </link>
+  </model>
+</sdf>
